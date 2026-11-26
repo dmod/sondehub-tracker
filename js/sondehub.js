@@ -416,6 +416,16 @@ var offline = {
     },
 };
 
+// converts metres (or m/s) to feet (or ft/s) for imperial display
+function metresToFeet(value) {
+    return value * 3.2808399;
+}
+
+// converts celsius to fahrenheit for imperial display
+function celsiusToFahrenheit(value) {
+    return value * 9 / 5 + 32;
+}
+
 var DEG_TO_RAD = Math.PI / 180.0;
 var EARTH_RADIUS = 6371000.0;
 
@@ -1255,6 +1265,11 @@ function habitat_data(jsondata, data_ages, current_timestamp, alternative) {
       if (suffixes[k] !== undefined)
         suffix = suffixes[k];
 
+      if (suffix === "&deg;C" && typeof v === "number" && offline.get('opt_imperial')) {
+        v = celsiusToFahrenheit(v).toFixed(1);
+        suffix = "&deg;F";
+      }
+
       if (typeof v === "string") {
         v = v.replace(/&/g, "&amp;")
              .replace(/</g, "&lt;")
@@ -1809,9 +1824,9 @@ function updateVehicleInfo(vcallsign, newPosition) {
   var coords_text = format_coordinates(newPosition.gps_lat, newPosition.gps_lon, vcallsign) + ' <i class="icon-location"></i>';
 
   // format altitude strings
-  var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(newPosition.gps_alt)) : parseInt(newPosition.gps_alt)).toLocaleString("us");
+  var text_alt      = Number((imp) ? Math.floor(metresToFeet(parseInt(newPosition.gps_alt))) : parseInt(newPosition.gps_alt)).toLocaleString("us");
       text_alt     += " " + ((imp) ? 'ft':'m');
-  var text_alt_max  = Number((imp) ? Math.floor(3.2808399 * parseInt(vehicle.max_alt)) : parseInt(vehicle.max_alt)).toLocaleString("us");
+  var text_alt_max  = Number((imp) ? Math.floor(metresToFeet(parseInt(vehicle.max_alt))) : parseInt(vehicle.max_alt)).toLocaleString("us");
       text_alt_max += " " + ((imp) ? 'ft':'m');
 
 
@@ -2233,7 +2248,7 @@ function redrawPrediction(vcallsign) {
         if(vehicle.prediction.descending == 1){
             vehicle.prediction_target.pred_type = "<b>Prediction Type:</b> Standard \n"
                 if (offline.get('opt_imperial')){
-                    vehicle.prediction_target.pred_type = vehicle.prediction_target.pred_type + "<b>Descent Rate:</b> " + (vehicle.prediction.descent_rate * 3.2808399).toFixed(1) + " ft/s \n";
+                    vehicle.prediction_target.pred_type = vehicle.prediction_target.pred_type + "<b>Descent Rate:</b> " + metresToFeet(vehicle.prediction.descent_rate).toFixed(1) + " ft/s \n";
                 } else {
                     vehicle.prediction_target.pred_type = vehicle.prediction_target.pred_type + "<b>Descent Rate:</b> " + vehicle.prediction.descent_rate.toFixed(1) + " m/s \n";
                 }
@@ -2241,9 +2256,9 @@ function redrawPrediction(vcallsign) {
         } else {
             if (offline.get('opt_imperial')){
                 vehicle.prediction_target.pred_type = "<b>Prediction Type:</b> Standard \n" + 
-                    "<b>Ascent Rate:</b> " + (vehicle.prediction.ascent_rate * 3.2808399).toFixed(1) + " ft/s \n" + 
-                    "<b>Burst Altitude:</b> " + (vehicle.prediction.burst_altitude * 3.2808399).toFixed(0) + " ft\n" + 
-                    "<b>Descent Rate:</b> " + (vehicle.prediction.descent_rate * 3.2808399).toFixed(1) + " ft/s \n";
+                    "<b>Ascent Rate:</b> " + metresToFeet(vehicle.prediction.ascent_rate).toFixed(1) + " ft/s \n" + 
+                    "<b>Burst Altitude:</b> " + metresToFeet(vehicle.prediction.burst_altitude).toFixed(0) + " ft\n" + 
+                    "<b>Descent Rate:</b> " + metresToFeet(vehicle.prediction.descent_rate).toFixed(1) + " ft/s \n";
                 
             } else {
                 vehicle.prediction_target.pred_type = "<b>Prediction Type:</b> Standard \n" + 
@@ -2281,16 +2296,16 @@ function redrawPrediction(vcallsign) {
             if(vehicle.prediction.descending == 1){
                 vehicle.prediction_burst.pred_type = "<b>Prediction Type:</b> Standard \n"
                 if (offline.get('opt_imperial')){
-                    vehicle.prediction_burst.pred_type = vehicle.prediction_burst.pred_type + "<b>Descent Rate:</b> " + (vehicle.prediction.descent_rate * 3.2808399).toFixed(1) + " ft/s \n";
+                    vehicle.prediction_burst.pred_type = vehicle.prediction_burst.pred_type + "<b>Descent Rate:</b> " + metresToFeet(vehicle.prediction.descent_rate).toFixed(1) + " ft/s \n";
                 } else {
                     vehicle.prediction_burst.pred_type = vehicle.prediction_burst.pred_type + "<b>Descent Rate:</b> " + vehicle.prediction.descent_rate.toFixed(1) + " m/s \n";
                 }
             } else {
                 if (offline.get('opt_imperial')){
                     vehicle.prediction_burst.pred_type = "<b>Prediction Type:</b> Standard \n" + 
-                    "<b>Ascent Rate:</b> " + (vehicle.prediction.ascent_rate * 3.2808399).toFixed(1) + " ft/s \n" + 
-                    "<b>Burst Altitude:</b> " + (vehicle.prediction.burst_altitude * 3.2808399).toFixed(0) + " ft\n" + 
-                    "<b>Descent Rate:</b> " + (vehicle.prediction.descent_rate * 3.2808399).toFixed(1) + " ft/s \n";
+                    "<b>Ascent Rate:</b> " + metresToFeet(vehicle.prediction.ascent_rate).toFixed(1) + " ft/s \n" + 
+                    "<b>Burst Altitude:</b> " + metresToFeet(vehicle.prediction.burst_altitude).toFixed(0) + " ft\n" + 
+                    "<b>Descent Rate:</b> " + metresToFeet(vehicle.prediction.descent_rate).toFixed(1) + " ft/s \n";
                 } else {
                     vehicle.prediction_burst.pred_type = "<b>Prediction Type:</b> Standard \n" + 
                     "<b>Ascent Rate:</b> " + vehicle.prediction.ascent_rate.toFixed(1) + " m/s \n" + 
@@ -2532,7 +2547,7 @@ function mapInfoBox_handle_path_old(vehicle, id) {
                     html += "<div style='margin-bottom:5px;'><b><i class='icon-location'></i> </b><span class='old_path_coords'></span></div>";
 
                     var imp = offline.get('opt_imperial');
-                    var text_alt = Number((imp) ? Math.floor(3.2808399 * parseInt(data.alt)) : parseInt(data.alt)).toLocaleString("us");
+                    var text_alt = Number((imp) ? Math.floor(metresToFeet(parseInt(data.alt))) : parseInt(data.alt)).toLocaleString("us");
                     text_alt += " " + ((imp) ? 'ft':'m');
 
                     html += "<div><b>Altitude: </b><span class='old_path_alt'></span></div>";
@@ -2557,7 +2572,7 @@ function mapInfoBox_handle_path_old(vehicle, id) {
                         html += "<div><b>Relative Humidity: </b><span class='old_path_humidity'></span> %</div>";
                     };
                     if (data.hasOwnProperty("temp")) {
-                        html += "<div><b>Temperature External: </b><span class='old_path_temp'></span>°C</div>";
+                        html += "<div><b>Temperature External: </b><span class='old_path_temp'></span></div>";
                     };
                     if (data.hasOwnProperty("comment")) {
                         html += "<div><b>Comment: </b><span class='old_path_comment'></span></div>";
@@ -2586,7 +2601,7 @@ function mapInfoBox_handle_path_old(vehicle, id) {
                         div.getElementsByClassName("old_path_humidity")[0].textContent = data.humidity
                     }
                     if (data.hasOwnProperty("temp")) {
-                        div.getElementsByClassName("old_path_temp")[0].textContent = data.temp
+                        div.getElementsByClassName("old_path_temp")[0].textContent = (imp) ? celsiusToFahrenheit(data.temp).toFixed(1) + "°F" : data.temp + "°C"
                     }
                     // V2 sondes don't have a comment
                     if (data.hasOwnProperty("comment")) {
@@ -2632,7 +2647,7 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
     html += "<div style='margin-bottom:5px;'><b><i class='icon-location'></i>&nbsp;</b><span class='new_path_coords'></span></div>";
 
     var imp = offline.get('opt_imperial');
-    var text_alt = Number((imp) ? Math.floor(3.2808399 * parseInt(data.alt)) : parseInt(data.alt)).toLocaleString("us");
+    var text_alt = Number((imp) ? Math.floor(metresToFeet(parseInt(data.alt))) : parseInt(data.alt)).toLocaleString("us");
     text_alt += " " + ((imp) ? 'ft':'m');
 
     html += "<div><b>Altitude: </b><span class='new_path_alt'></span></div>";
@@ -2653,13 +2668,16 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
 
     html += "<hr style='margin:5px 0px'><div class='new_path_props'></div>";
 
-    function prop(parent, field_name, description, unit="", fixed=undefined){
+    function prop(parent, field_name, description, unit="", fixed=undefined, convert=undefined){
         if (data.hasOwnProperty(field_name)){
             var div = document.createElement("div")
             var b = document.createElement("b")
             b.innerText = description + ": "
             var span = document.createElement("span")
             var value = data[field_name];
+            if (convert){
+                value = convert(value)
+            }
             if (fixed){
                 value = value.toFixed(fixed)
             }
@@ -2695,24 +2713,14 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
                     xb.textContent = "XDATA Instrument: "
                     xs.textContent = tempXDATA.xdata_instrument.join(', ')
                 } else {
-                    if (globalKeys.hasOwnProperty(field)) {
-                        if (globalSuffixes.hasOwnProperty(field)) {
-                            xb.textContent = globalKeys[field] + ": " 
-                            xs.textContent = tempXDATA[field] + globalSuffixes[field]
-                        } else {
-                            xb.textContent = globalKeys[field] + ": "
-                            xs.textContent = tempXDATA[field]
-                        }
-                        
-                    } else {
-                        if (globalSuffixes.hasOwnProperty(field)) {
-                            xb.textContent = guess_name(field) + ": "
-                            xs.textContent = tempXDATA[field] + globalSuffixes[field] 
-                        } else {
-                            xb.textContent = guess_name(field) + ": "
-                            xs.textContent = tempXDATA[field]
-                        }
-                    }  
+                    var xvalue = tempXDATA[field];
+                    var xsuffix = globalSuffixes.hasOwnProperty(field) ? globalSuffixes[field].replace("&deg;", "°") : "";
+                    if (imp && xsuffix === "°C") {
+                        xvalue = celsiusToFahrenheit(xvalue).toFixed(2);
+                        xsuffix = "°F";
+                    }
+                    xb.textContent = (globalKeys.hasOwnProperty(field) ? globalKeys[field] : guess_name(field)) + ": "
+                    xs.textContent = xvalue + xsuffix
                 }
             }
         }
@@ -2774,7 +2782,11 @@ function mapInfoBox_handle_path_new(data, vehicle, date) {
     prop(prop_parent,"manufacturer",  "Manufacturer");
     prop(prop_parent,"pressure",  "Pressure", "Pa", 1);
     prop(prop_parent,"sats",  "Satellites");
-    prop(prop_parent,"temp",  "Temperature External", "°C", 1);
+    if (imp) {
+        prop(prop_parent,"temp",  "Temperature External", "°F", 1, celsiusToFahrenheit);
+    } else {
+        prop(prop_parent,"temp",  "Temperature External", "°C", 1);
+    }
 
     if (!prop(prop_parent,"subtype",  "Sonde Type")){
         prop(prop_parent,"type",  "Sonde Type")
@@ -2798,7 +2810,7 @@ function mapInfoBox_handle_prediction(event) {
     var altitude;
 
     if(offline.get('opt_imperial')) {
-        altitude = Math.round(data.alt*3.2808399) + " feet";
+        altitude = Math.round(metresToFeet(data.alt)) + " feet";
     } else {
         altitude = Math.round(data.alt) + " m";
     }
@@ -4674,7 +4686,7 @@ function updateRecoveryPane(r){
             html += "<div style='margin-bottom:5px;'><b><button style='margin-bottom:0px;' onclick='panToRecovery(\"" + r[i].serial + "\")'><i class='icon-location'></i></button>&nbsp;</b>"+format_coordinates(lat, lon, r[i].serial)+"</div>";
     
             var imp = offline.get('opt_imperial');
-            var text_alt      = Number((imp) ? Math.floor(3.2808399 * parseInt(alt)) : parseInt(alt)).toLocaleString("us");
+            var text_alt      = Number((imp) ? Math.floor(metresToFeet(parseInt(alt))) : parseInt(alt)).toLocaleString("us");
             text_alt     += "&nbsp;" + ((imp) ? 'ft':'m');
     
             html += "<div><b>Time:&nbsp;</b>"+formatDate(stringToDateUTC(r[i].datetime))+"</div>";

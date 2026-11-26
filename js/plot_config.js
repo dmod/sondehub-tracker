@@ -14,6 +14,7 @@ function updateLegend(pos) {
 
     var i, j, ij, pij, dataset = plot.getData();
     var outside = false;
+    var imp = offline.get('opt_imperial');
     //var axes = plot.getAxes();
 
     if(dataset.length === 0) return;
@@ -64,6 +65,13 @@ function updateLegend(pos) {
                 y = ((p1 && p1[1] === null) || (p2 && p2[1] === null)) ? null : y.toFixed(2);
             }
         }
+
+        // graph data is stored in metric, convert for display only
+        if(imp && y !== null) {
+            if(i === 0 || i === 1) y = metresToFeet(y).toFixed(2); // altitude, pred.alt
+            else if(series.key === 'temperature_external') y = celsiusToFahrenheit(y).toFixed(2);
+        }
+
         legend.eq(i).text(series.label.replace(/=.*/, "= " + y));
     }
 

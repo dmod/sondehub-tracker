@@ -192,7 +192,7 @@ function drawHistorical (data, station) {
         html += "<div><b>Last Position:&nbsp;</b>"+format_coordinates(landing.lat, landing.lon, serial)+"</div>";
 
         var imp = offline.get('opt_imperial');
-        var text_alt = Number((imp) ? Math.floor(3.2808399 * parseInt(landing.alt)) : parseInt(landing.alt)).toLocaleString("us");
+        var text_alt = Number((imp) ? Math.floor(metresToFeet(parseInt(landing.alt))) : parseInt(landing.alt)).toLocaleString("us");
         text_alt += "&nbsp;" + ((imp) ? 'ft':'m');
 
         html += "<div><b>Altitude:&nbsp;</b>"+text_alt+"</div>";
